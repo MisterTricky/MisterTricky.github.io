@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lukas Kok — Freelance AI & Software Engineer</title>
+<meta name="description" content="Freelance senior software engineer building document automation, semantic search and private AI systems for international teams.">
+<meta name="theme-color" content="#101010">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Cpath d='M8 6V24H19' stroke='white' fill='none' stroke-width='4'/%3E%3Ccircle cx='25' cy='24' r='3' fill='%23ff692e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script defer src="site.js"></script>
+</head>
+<body id="top">
+<header><a class="logo" href="#top" aria-label="Lukas Kok home">LK<i>.</i></a>
+<nav><a href="#work">Work</a><a href="#services">Services</a><a href="#about">About</a></nav>
+<a class="pill" href="#contact">Get in touch <i>↗</i></a></header>
+<main>
+<div class="hero">
+<article>
+<small><span class="dot"></span> Available for freelance projects</small>
+<h1>Lukas Kok<i>.</i></h1>
+<h2>AI & software engineer</h2>
+<p>I help teams turn paperwork into structured data, search thousands of PDFs and run AI models on their own infrastructure.</p>
+<div class="actions"><a class="pill solid" href="#contact">Start a project <span>↗</span></a><a href="#work">Explore work　↓</a></div>
+</article>
+<figure>
+<canvas aria-label="Interactive orange particle sculpture. Drag horizontally to rotate."></canvas>
+<figcaption><button id="switcher" title="Change shape">01 / Torus knot　→</button><button id="motion" aria-label="Pause motion">Ⅱ</button></figcaption>
+</figure>
+</div>
+<section id="work">
+<div class="headline"><h2>Selected work<i>.</i></h2><small>01 / Projects</small></div>
+<div class="feature">
+<div><small>Document intelligence</small><h3>From scanned forms to usable data</h3>
+<p>I led a team combining optical character recognition with self-hosted language models. The software reads forms and returns fields that other applications can use.</p>
+<p>Try the example. Select a field to see where the value came from.</p>
+</div>
+<div class="demo">
+<small>Interactive sample · Fictional data</small>
+<div class="sample"><div class="paper"><strong>Invoice</strong><br><span>INV-1048</span><hr>Issued<br><span>12 May 2026</span><hr>Design services<br>8 hours × $80<hr>Total<br><span>$640.00</span></div>
+<div id="fields"><button aria-pressed="true">Invoice ID<br><strong>INV-1048</strong></button><button aria-pressed="false">Date<br><strong>2026-05-12</strong></button><button aria-pressed="false">Total (USD)<br><strong>640.00</strong></button></div></div>
+</div></div>
+<details><summary>Semantic search for PDFs</summary><p>A keyword search can miss a passage when the author uses a different term. I built a FastAPI application that splits PDFs into sections and stores their embeddings in pgvector, so a query can find passages by meaning.</p></details>
+<details><summary>Handwriting recognition</summary><p>I built PDF processing libraries and trained custom OCR models for handwritten text. I tracked training runs with MLflow and Weights & Biases so the team could reproduce results, then built APIs to serve the models.</p></details>
+<details><summary>Model compression experiment</summary><p>Can a model still produce similar outputs when each weight has just three possible values? I designed a notebook experiment comparing ternary and four-bit weights on individual experts in a mixture-of-experts model. It measures changes in isolated outputs on synthetic inputs. Full-model quality and speed remain open questions.</p></details>
+</section>
+<section id="services">
+<div class="headline"><h2>What I can build<i>.</i></h2><small>02 / Services</small></div>
+<div class="grid">
+<div><small>01 / Extract</small><h3>Document automation</h3><p>Replace manual retyping with a pipeline that reads your forms, checks required fields and flags uncertain values for review.</p></div>
+<div><small>02 / Search</small><h3>Knowledge search</h3><p>Give your team a search tool that answers questions from internal documents and links back to the relevant passages.</p></div>
+<div><small>03 / Deploy</small><h3>Private AI systems</h3><p>Run a language model in your own environment. I can set up GPU inference, request queues and the API your product calls.</p></div>
+</div></section>
+<section id="about" class="feature"><h2>About me<i>.</i></h2><div><p>I’m Lukas, a senior software engineer based in South Africa. I started building financial software in 2019 and went on to train handwriting recognition models, build data pipelines and lead engineering teams.</p><p>I work with international clients part-time, in the evenings (UTC+2). We can agree on a small first milestone, review a working demo and decide what to build next. Written updates keep things moving across time zones.</p></div></section>
+<section id="contact"><small><span class="dot"></span> Remote worldwide · UTC+2</small><h2>What would you like to <em>automate?</em></h2>
+<p>Tell me what takes up your team’s time, what you’ve tried and when you need it working.</p>
+<div class="actions"><a class="pill solid" href="mailto:lukaskok883@gmail.com?subject=Freelance%20project&amp;body=Project%20goal%3A%20%0A%0ATimeline%3A%20%0A%0ATime%20zone%3A%20">Email Lukas <span>↗</span></a><button id="copy">Copy email</button></div>
+<p id="address">lukaskok883@gmail.com</p></section></main>
+<footer>Lukas Kok © 2026 <a href="#top">Back to top ↑</a></footer>
+</body></html>
