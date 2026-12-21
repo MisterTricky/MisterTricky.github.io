@@ -61,7 +61,7 @@ $('form').onsubmit=e=>{e.preventDefault();search()}
 tabs('#queries',(_,text)=>{query.value=text;search()})
 query.oninput=()=>all('#queries button').forEach(b=>b.setAttribute('aria-pressed','false'))
 tabs('#stack',i=>{
-  const tools=[['OCR','MLflow','vLLM','OpenCV'],['SQL','pgvector','pandas','ETL'],['Python','FastAPI','Go','Docker'],['Azure','AWS','GCP'],['Kubernetes','GitOps','CI/CD']]
+  const tools=[['C','Rust','Go','Java','Python'],['OCR','MLflow','vLLM','OpenCV'],['SQL','pgvector','pandas','ETL'],['FastAPI','Django','Gin','Docker'],['Azure','AWS','GCP'],['Kubernetes','GitOps','CI/CD']]
   $('#constellation').innerHTML=tools[i].map(t=>'<span>'+t+'</span>').join('')
 })
 const sliders=all('input[type=range]')
