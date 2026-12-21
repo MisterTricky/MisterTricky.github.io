@@ -119,7 +119,7 @@ const handoffs=[
   ['Challenge the change','Review the code independently. What happens if the database already contains duplicates? Check the migration against that case before release.','Findings for the Lead, including any issue that should block release.']
 ]
 const roles=all('.roles button')
-const routes=all('.roles path')
+const workflowRoutes=all('.roles path')
 ;(()=>{
   const reports=[
     '',
@@ -137,7 +137,7 @@ const routes=all('.roles path')
     $('.roles svg').append(dot)
     return dot
   })
-  const lengths=routes.map(p=>p.getTotalLength())
+  const lengths=workflowRoutes.map(p=>p.getTotalLength())
   let role=0,ms=0,running=false,seen=false,visible=false,done=false,single=false
   let lastPhase='',stamp=0,request
   function controls(){
@@ -155,7 +155,7 @@ const routes=all('.roles path')
         btn.setAttribute('aria-pressed',i===(lead?0:role))
         btn.classList.toggle('target',travel&&i===(back?0:role))
       })
-      routes.forEach((p,i)=>p.classList.toggle('lit',!done&&i===role-1))
+      workflowRoutes.forEach((p,i)=>p.classList.toggle('lit',!done&&i===role-1))
       const captions={
         brief:['Lead · Brief',tasks[0]],send:['Lead → '+name,tasks[role]],
         work:[name+' · Working',tasks[role]],return:[name+' → Lead','Returning findings'],
@@ -175,7 +175,7 @@ const routes=all('.roles path')
       const progress=(ms-(back?4300:0))/1600
       dots.forEach((dot,i)=>{
         const t=Math.max(0,progress-i*.025)
-        const pt=routes[role-1].getPointAtLength(lengths[role-1]*(back ? .86-.72*t : .14+.72*t))
+        const pt=workflowRoutes[role-1].getPointAtLength(lengths[role-1]*(back ? .86-.72*t : .14+.72*t))
         dot.setAttribute('cx',pt.x)
         dot.setAttribute('cy',pt.y)
       })
