@@ -110,3 +110,23 @@ const scanObserver=new IntersectionObserver(([entry])=>{
   }
 },{threshold:.3})
 scanObserver.observe($('#scanner'))
+
+const handoffs=[
+  ['Define success','Set the acceptance test. Two requests for the same upload must return one record, even if they arrive together.','A reproducible case and a clear test for the fix.'],
+  ['Trace the failure','Follow a retry from the upload endpoint to the database. Check whether two workers can both decide the invoice is new.','The affected code paths and a test that exposes the race.'],
+  ['Choose a safeguard','Compare an application check with a database constraint. Recommend a unique upload key per customer so concurrent retries cannot create a second record.','A design decision, migration plan and rollback steps.'],
+  ['Implement the fix','Add the constraint and return the original record on a retry. Test simultaneous uploads and verify that different customers can still use the same key.','A focused code change and the commands and results for each test.'],
+  ['Challenge the change','Review the code independently. What happens if the database already contains duplicates? Check the migration against that case before release.','Findings for the Lead, including any issue that should block release.']
+]
+const roles=all('.roles button')
+const routes=all('.roles path')
+let roleIndex=0
+tabs('.roles',(i,name)=>{
+  roleIndex=i
+  routes.forEach((path,j)=>path.classList.toggle('lit',i===0||j===i-1))
+  $('#role-task').textContent=name+' · '+handoffs[i][0]
+  $('#role-action').textContent=handoffs[i][1]
+  $('#role-result').textContent='Handoff → '+handoffs[i][2]
+  $('#role-next').textContent=i===4?'Back to Lead ↺':'Next · '+roles[i+1].textContent+' →'
+})
+$('#role-next').onclick=()=>roles[(roleIndex+1)%roles.length].click()

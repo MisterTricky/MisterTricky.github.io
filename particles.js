@@ -248,7 +248,7 @@ function scrollScene(){
   const current=sections.filter(el=>el.getBoundingClientRect().top<innerHeight*.52).pop()||sections[0]
   if(active===current)return
   active=current
-  const demo=!!current.closest('#work,#lab')
+  const demo=!!current.closest('#work,#workflow,#lab')
   stage.classList.toggle('dim',demo)
   if(mobile.matches){
     const slot=current.id==='contact'?$('#endSlot'):$('#startSlot')

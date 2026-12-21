@@ -7,13 +7,13 @@
 <meta name="description" content="Freelance senior software engineer leading production AI, backend and cloud infrastructure projects for international teams.">
 <meta name="theme-color" content="#101010">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Cpath d='M8 6V24H19' stroke='white' fill='none' stroke-width='4'/%3E%3Ccircle cx='25' cy='24' r='3' fill='%23ff692e'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=4">
-<script defer src="site.js?v=5"></script>
-<script defer src="particles.js?v=8"></script></head>
+<link rel="stylesheet" href="style.css?v=5">
+<script defer src="site.js?v=6"></script>
+<script defer src="particles.js?v=9"></script></head>
 <body id="top">
 <div id="progress"></div>
 <header><a class="logo" href="#top" aria-label="Lukas Kok home">LK<i>.</i></a>
-<nav><a href="#services">Expertise</a><a href="#work">Work</a><a href="#about">About</a><a href="#lab">Lab</a></nav>
+<nav><a href="#services">Expertise</a><a href="#work">Work</a><a href="#workflow">Workflow</a><a href="#about">About</a><a href="#lab">Lab</a></nav>
 <a class="pill" href="#contact">Let’s talk <i>↗</i></a></header>
 <aside><canvas id="art" aria-label="Interactive particle sculpture. Drag to rotate."></canvas>
 <div class="controls"><button id="next" title="Next formation">01 / Torus knot →</button><button id="motion" aria-label="Pause animation">Ⅱ</button></div></aside>
@@ -39,12 +39,41 @@
 <div class="case"><div><small>ML engineer &amp; technical lead</small><h3>Handwriting recognition</h3></div><div><p>I developed PDF extraction libraries, trained custom OCR models and built APIs to serve them. I set up training pipelines with experiment tracking so the team could reproduce and compare model runs.</p><p>As lead engineer, I coordinated developers, a database administrator and a systems architect across concurrent projects.</p><small>OpenCV · MLflow · Weights &amp; Biases · FastAPI</small></div></div>
 <div class="case"><div><small>Software developer</small><h3>Financial software migration</h3></div><div><p>I led a loan management platform’s migration from Python 2.7 to Python 3.6 with zero downtime. I also optimized loan processing with C/C++ modules and built a payment terminal interface.</p><small>Python · Django · C/C++ · WebSockets</small></div></div>
 </section>
-<section id="about" data-shape="3"><small>03　/　Background</small><h2>About me<i>.</i></h2>
+<section id="workflow" data-shape="2" aria-labelledby="workflow-title">
+<small>03　/　Workflow</small>
+<h2 id="workflow-title">Portable <em>Agent Team.</em></h2>
+<div class="workflow-intro">
+<p>I built Portable Agent Team to bring the same engineering workflow to Codex, Claude Code, OpenCode and ChatGPT. Each assignment spells out what can change, how to test it and what evidence to bring back.</p>
+<p>The Lead handles routine tasks directly. For more complex work, it can call in one specialist at a time. I review the code, test results and remaining risks before deciding what to ship.</p>
+</div>
+<div class="workflow-demo">
+<div class="workflow-map">
+<small>Choose a role to explore</small>
+<div class="roles">
+<svg viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden="true">
+<path d="M200 130 Q200 39 66 39"/><path d="M200 130 Q200 39 334 39"/>
+<path d="M200 130 Q200 221 66 221"/><path d="M200 130 Q200 221 334 221"/>
+</svg>
+<button aria-pressed="true">Lead</button><button>Scout</button><button>Architect</button><button>Builder</button><button>Reviewer</button>
+</div></div>
+<div class="workflow-detail">
+<small>Example　/　Duplicate invoices</small>
+<h3>One invoice, two records</h3>
+<p>A network timeout causes an upload to retry. The same invoice appears twice.</p>
+<div aria-live="polite" aria-atomic="true">
+<strong id="role-task">Lead · Define success</strong>
+<p id="role-action">Set the acceptance test. Two requests for the same upload must return one record, even if they arrive together.</p>
+<div id="role-result">Handoff → A reproducible case and a clear test for the fix.</div>
+</div>
+<button id="role-next">Next · Scout →</button>
+</div></div>
+</section>
+<section id="about" data-shape="3"><small>04　/　Background</small><h2>About me<i>.</i></h2>
 <div class="half"><p>I’m based in South Africa and have worked in software engineering since 2019. When I scope an AI project, I start with the workflow. Who uses the result? What happens when the model gets it wrong? How will the team maintain it after handover?</p>
 <p>I take on evening projects with international teams. We agree on a first milestone, share written updates across time zones and review a working demo together.</p>
 <div class="timeline"><div>2019　 Software engineering in finance</div><div>2022　 Machine learning &amp; technical leadership</div><div>2025　 Data platforms &amp; cloud infrastructure</div><div>2026　 Document AI &amp; model serving</div></div>
 <h3>My toolkit</h3><div class="tabs" id="stack"><button>Languages</button><button>Models</button><button>Data</button><button>Backend</button><button>Cloud</button><button>Delivery</button></div><div id="constellation"></div></div></section>
-<section id="lab" data-shape="4"><small>04　/　Experiment lab</small><h2>Under the <em>hood.</em></h2>
+<section id="lab" data-shape="4"><small>05　/　Experiment lab</small><h2>Under the <em>hood.</em></h2>
 <div class="pair" data-shape="2"><div><small>Document simulation</small><h3>From paper to data</h3><p>This example illustrates how a document processing service turns text on a page into fields an application can read.</p><p>Choose a fictional document to replay a simulated scan and see the structured output.</p></div>
 <div class="panel" id="scanner"><div class="tabs"><button>Invoice</button><button>Handwriting</button><button>Contract</button></div>
 <div class="scan"><div id="paper"></div><pre id="json"></pre></div></div></div>
@@ -61,4 +90,5 @@
 <p>Tell me what you’re building, where your team needs help and what you’d like to deliver first.</p>
 <div class="actions"><a class="pill solid" href="mailto:lukaskok883@gmail.com?subject=Freelance%20project&amp;body=Project%20goal%3A%20%0A%0ATimeline%3A%20%0A%0ATime%20zone%3A%20">Start a conversation <span>↗</span></a><button id="copy">Copy email</button></div><div id="endSlot"></div></section></main>
 <footer>Lukas Kok © 2026 <a href="#top">Back to top ↑</a></footer></body></html>
+
 
