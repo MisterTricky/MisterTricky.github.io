@@ -7,13 +7,13 @@ fields.forEach((button,i)=>button.onclick=()=>selectField(i))
 selectField(0)
 const copy=document.querySelector('#copy')
 copy.onclick=async()=>{
-  const email=document.querySelector('#address')
+  const email=document.querySelector('#contact a').pathname
   try {
-    await navigator.clipboard.writeText(email.textContent)
+    await navigator.clipboard.writeText(email)
     copy.textContent='Copied ✓'
   } catch {
-    getSelection().selectAllChildren(email)
-    copy.textContent='Email selected'
+    window.prompt('Copy email address', email)
+    return
   }
   setTimeout(()=>copy.textContent='Copy email',2200)
 }

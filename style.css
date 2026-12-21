@@ -55,7 +55,7 @@ details p{max-width:65ch;margin-top:0}
 #about p:first-child{margin-top:0}
 #contact h2{margin-top:26px;max-width:17ch;font-size:clamp(48px,6.6vw,110px)}
 em{font-family:Georgia,serif;font-weight:400}
-#address,footer{font-size:15px;color:#bbb}
+footer{font-size:15px;color:#bbb}
 @media(max-width:850px){
 .hero,.feature,.grid{grid-template-columns:1fr;gap:26px}
 .hero{padding:48px 0 24px}
