@@ -125,3 +125,8 @@ header,footer{position:relative;z-index:2}
   .hero h1{font-size:min(9.2vw,158px)}
   #contact h2{font-size:min(5.85vw,97px)}
 }
+.case{display:grid;grid-template-columns:40% 54%;gap:6%;border-top:var(--line);padding:48px 0}
+.case h3{margin-top:16px;max-width:20ch}
+.case p{margin:0 0 18px;max-width:60ch}
+.case div+div small{color:#aaa;letter-spacing:.8px}
+@media(max-width:900px){.case{display:block;padding:32px 0}.case h3{margin-bottom:20px}.intro .actions{gap:12px;font-size:13px}}

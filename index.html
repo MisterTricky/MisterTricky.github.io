@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lukas Kok — Freelance AI & Software Engineer</title>
-<meta name="description" content="Freelance senior software engineer building document automation, semantic search and private AI systems for international teams.">
+<meta name="description" content="Freelance senior software engineer leading production AI, backend and cloud infrastructure projects for international teams.">
 <meta name="theme-color" content="#101010">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Cpath d='M8 6V24H19' stroke='white' fill='none' stroke-width='4'/%3E%3Ccircle cx='25' cy='24' r='3' fill='%23ff692e'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=3">
-<script defer src="site.js?v=3"></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script defer src="site.js?v=4"></script>
 <script defer src="particles.js?v=8"></script></head>
 <body id="top">
 <div id="progress"></div>
@@ -21,37 +21,44 @@
 <section class="hero" data-shape="0">
 <div class="intro"><small class="status">Available for freelance projects</small>
 <h1>Lukas Kok<i>.</i></h1>
-<h2>AI engineer &amp; software architect</h2>
-<p>I build software that reads documents, finds answers in your data and runs AI models on your own infrastructure.</p>
-<div class="actions"><a class="pill solid" href="#contact">Start a project <span>↗</span></a><a href="#work">Explore work　↓</a></div></div>
+<h2>Senior software engineer</h2>
+<p>I lead engineering teams and build production AI systems. My work spans model training, backend architecture and cloud infrastructure.</p>
+<div class="actions"><a class="pill solid" href="#contact">Start a project <span>↗</span></a><a href="#work">View experience　↓</a></div></div>
 <div id="startSlot"></div><div class="strip"><span>South Africa　/　UTC+2</span><span>Local time　<time></time></span><a href="#services">Scroll to explore　↓</a></div></section>
-<section id="services" data-shape="1"><small>01　/　Expertise</small><h2>What I build<i>.</i></h2>
+<section id="services" data-shape="1"><small>01　/　Engineering services</small><h2>Expertise<i>.</i></h2>
 <div class="half">
 <article><b>▤</b><div><h3>Document automation</h3><p>Turn scans and handwritten forms into validated records. Flag uncertain fields for human review.</p></div></article>
-<article><b>⌕</b><div><h3>Knowledge search</h3><p>Give your team answers from internal documents with links back to the original passages.</p></div></article>
+<article><b>⌕</b><div><h3>Backend &amp; data platforms</h3><p>I build Python APIs, data pipelines and search services that connect AI models to the software your team already uses.</p></div></article>
 <article><b>⌘</b><div><h3>Private AI systems</h3><p>Run language models inside your environment with GPU inference, request queues and a custom API.</p></div></article>
+<article><b>◇</b><div><h3>Cloud infrastructure</h3><p>I’ve managed Azure infrastructure and container deployments. I’m also familiar with AWS, Google Cloud (GCP), Docker containerization and Kubernetes cluster setup.</p></div></article>
+<article><b>↻</b><div><h3>Delivery &amp; security</h3><p>I can help your team review CI/CD pipelines, manage infrastructure changes through GitOps and apply security best practices to access controls and secrets management.</p></div></article>
 </div></section>
-<section id="work" data-shape="2"><small>02　/　Selected work</small><h2>Try the <em>technology.</em></h2>
-<div class="pair" data-shape="2"><div><small>01　/　Document intelligence</small><h3>From paper to data</h3><p>I led a team combining optical character recognition with self-hosted language models to extract fields from complex forms.</p><p>Choose a fictional document to replay a simulated scan and see the structured output.</p></div>
-<div class="panel" id="scanner"><div class="tabs"><button>Invoice</button><button>Handwriting</button><button>Contract</button></div>
-<div class="scan"><div id="paper"></div><pre id="json"></pre></div></div></div>
-<div class="pair reverse" data-shape="3"><div><small>02　/　Semantic search</small><h3>Ask the archive</h3><p>I built a search application that splits PDFs into meaningful sections and stores their embeddings in pgvector.</p><p>Try this small offline version. It ranks sample passages by shared terms and concepts, including synonyms.</p></div>
-<div class="panel"><form><input aria-label="Search sample policies" placeholder="Ask about travel, leave or expenses" maxlength="150" required><button aria-label="Search">→</button></form>
-<div class="tabs" id="queries"><button>Time off</button><button>Taxi costs</button><button>Remote work</button></div><div id="results" aria-live="polite"></div></div></div>
+<section id="work" data-shape="2"><small>02　/　Professional experience</small><h2>Systems I’ve <em>delivered.</em></h2>
+<div class="case"><div><small>Senior software engineer</small><h3>Document AI for healthcare</h3></div><div><p>I lead the team building a system that extracts structured data from medical aid forms. We combine OCR with language models to interpret the text and return fields to downstream applications.</p><p>I guide the architecture, review code and run self-hosted models with vLLM on Azure GPU virtual machines.</p><small>FastAPI · Azure Functions · Service Bus · PostgreSQL</small></div></div>
+<div class="case"><div><small>Head developer</small><h3>Cloud operations &amp; data pipelines</h3></div><div><p>I owned the engineering roadmap and Azure infrastructure for a communications platform. I planned releases with clients, expanded the ETL system and managed deployments to Azure Container Apps.</p><p>I also built backend services and worked on integrations across messaging, email and CRM systems.</p><small>Python · Django · Go · React · Azure Container Apps</small></div></div>
+<div class="case"><div><small>ML engineer &amp; technical lead</small><h3>Handwriting recognition</h3></div><div><p>I developed PDF extraction libraries, trained custom OCR models and built APIs to serve them. I set up training pipelines with experiment tracking so the team could reproduce and compare model runs.</p><p>As lead engineer, I coordinated developers, a database administrator and a systems architect across concurrent projects.</p><small>OpenCV · MLflow · Weights &amp; Biases · FastAPI</small></div></div>
+<div class="case"><div><small>Software developer</small><h3>Financial software migration</h3></div><div><p>I led a loan management platform’s migration from Python 2.7 to Python 3.6 with zero downtime. I also optimized loan processing with C/C++ modules and built a payment terminal interface.</p><small>Python · Django · C/C++ · WebSockets</small></div></div>
 </section>
 <section id="about" data-shape="3"><small>03　/　Background</small><h2>About me<i>.</i></h2>
-<div class="half"><p>I’m a senior software engineer in South Africa. AI has shaped most of my career, from training handwriting recognition models to leading teams that deploy language models.</p>
+<div class="half"><p>I’m based in South Africa and have worked in software engineering since 2019. When I scope an AI project, I start with the workflow. Who uses the result? What happens when the model gets it wrong? How will the team maintain it after handover?</p>
 <p>I take on evening projects with international teams. We agree on a first milestone, share written updates across time zones and review a working demo together.</p>
 <div class="timeline"><div>2019　 Software engineering in finance</div><div>2022　 Machine learning &amp; technical leadership</div><div>2025　 Data platforms &amp; cloud infrastructure</div><div>2026　 Document AI &amp; model serving</div></div>
-<h3>My toolkit</h3><div class="tabs" id="stack"><button>Models</button><button>Data</button><button>Backend</button></div><div id="constellation"></div></div></section>
+<h3>My toolkit</h3><div class="tabs" id="stack"><button>Models</button><button>Data</button><button>Backend</button><button>Cloud</button><button>Delivery</button></div><div id="constellation"></div></div></section>
 <section id="lab" data-shape="4"><small>04　/　Experiment lab</small><h2>Under the <em>hood.</em></h2>
+<div class="pair" data-shape="2"><div><small>Document simulation</small><h3>From paper to data</h3><p>This example illustrates how a document processing service turns text on a page into fields an application can read.</p><p>Choose a fictional document to replay a simulated scan and see the structured output.</p></div>
+<div class="panel" id="scanner"><div class="tabs"><button>Invoice</button><button>Handwriting</button><button>Contract</button></div>
+<div class="scan"><div id="paper"></div><pre id="json"></pre></div></div></div>
+<div class="pair reverse" data-shape="3"><div><small>Search demo</small><h3>Ask the archive</h3><p>I built a search application that splits PDFs into meaningful sections and stores their embeddings in pgvector.</p><p>Try this small offline version. It ranks sample passages by shared terms and concepts, including synonyms.</p></div>
+<div class="panel"><form><input aria-label="Search sample policies" placeholder="Ask about travel, leave or expenses" maxlength="150" required><button aria-label="Search">→</button></form>
+<div class="tabs" id="queries"><button>Time off</button><button>Taxi costs</button><button>Remote work</button></div><div id="results" aria-live="polite"></div></div></div>
+
 <div class="pair" data-shape="2"><div><h3>Inside a neural network</h3><p>Move the inputs to see a tiny network calculate its output. Each connection carries a weighted signal. Brighter nodes have higher activations.</p></div>
 <div class="panel"><svg id="network" viewBox="0 0 420 190" aria-label="Two inputs, four hidden neurons and one output"></svg>
 <label>Input A <input type="range" value="70"></label><label>Input B <input type="range" value="35"></label><output id="activation"></output></div></div>
 <div class="pair reverse" data-shape="4"><div><h3>How small can a model get?</h3><p>I designed an experiment comparing ternary and four-bit weights in individual model experts. Explore the theoretical storage cost of one billion weights below.</p><p>Estimates exclude scaling factors, runtime memory and packing overhead. Lower precision can affect accuracy.</p></div>
 <div class="panel"><small>Raw weight storage　/　1B parameters</small><div class="tabs" id="bits"><button>FP16</button><button>8 bit</button><button>4 bit</button><button>Ternary</button></div><div id="blocks"></div><output id="memory"></output></div></div></section>
 <section id="contact" data-shape="5"><small class="status">Remote worldwide · UTC+2</small><h2>Have a problem<br><em>worth solving?</em></h2>
-<p>Tell me what takes up your team’s time, what you’ve tried and when you need it working.</p>
+<p>Tell me what you’re building, where your team needs help and what you’d like to deliver first.</p>
 <div class="actions"><a class="pill solid" href="mailto:lukaskok883@gmail.com?subject=Freelance%20project&amp;body=Project%20goal%3A%20%0A%0ATimeline%3A%20%0A%0ATime%20zone%3A%20">Start a conversation <span>↗</span></a><button id="copy">Copy email</button></div><div id="endSlot"></div></section></main>
 <footer>Lukas Kok © 2026 <a href="#top">Back to top ↑</a></footer></body></html>
 
