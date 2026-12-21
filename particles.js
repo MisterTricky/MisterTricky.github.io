@@ -5,7 +5,7 @@ const N=gl?(mobile.matches?21000:49000):11000
 const {sin,cos,PI,random,sqrt}=Math
 const names=['Torus knot','Cortex','Neural mesh','Globe','Double helix','LK']
 const shapes=Array.from({length:7},()=>new Float32Array(N*3))
-const lanes=350, cross=new Float32Array(N*2), glow=new Float32Array(N)
+const knotSpeed=.65, lanes=350, cross=new Float32Array(N*2), glow=new Float32Array(N)
 const strokePhase=new Float32Array(N)
 const strokes=[[-.63,.48,-.63,-.45],[-.63,-.45,-.17,-.45],[.04,.48,.04,-.45],[.04,-.04,.54,.48],[.24,.13,.59,-.45]]
 // Sweep down the L, then trace the stem and arms of the K.
@@ -169,7 +169,7 @@ if(gl){
     }
     gl.uniform1f(knot,shape===0?1:0)
     gl.uniform1f(letters,shape===5&&!reduced?1:0)
-    gl.uniform1f(rot,rotation);gl.uniform2f(mouse,mx,my);gl.uniform1f(clock,angle)
+    gl.uniform1f(rot,rotation);gl.uniform2f(mouse,mx,my);gl.uniform1f(clock,shape===0?angle*knotSpeed:angle)
     gl.uniform1f(size,canvas.width/(N>25000?565:360))
     gl.drawArrays(gl.POINTS,0,N)
   }
@@ -246,12 +246,12 @@ function frame(now){
   last=now
   if(playing)angle+=dt
   if(shape===2)fireMesh(angle)
-  if(shape===0)flowKnot(angle)
+  if(shape===0)flowKnot(angle*knotSpeed)
   if(shape===5&&!reduced)breatheLK(angle)
   const speed=playing?1-Math.exp(-5*dt):1
   const target=shapes[shape]
   for(let i=0;i<pos.length;i++)pos[i]+=(target[i]-pos[i])*speed
-  const goal=shape===5?0:shape===0?.19*sin(angle*.32):angle*.24
+  const goal=shape===5?0:shape===0?.19*sin(angle*knotSpeed*.32):angle*.24
   rotation+=Math.atan2(sin(goal-rotation),cos(goal-rotation))*speed
   canvas.render(rotation+spin)
   dirty=false
