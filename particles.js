@@ -44,6 +44,29 @@ function flowKnot(time){
 const put=(s,i,x,y,z)=>shapes[s].set([x,y,z],3*i)
 const nodes=Array.from({length:66},()=>[random()*1.45-.725,random()*1.24-.62,random()-.5])
 const edges=nodes.flatMap(a=>nodes.filter(b=>a!==b&&Math.hypot(...a.map((v,i)=>v-b[i]))<.44).map(b=>[a,b]))
+// Stagger transmissions and share each arrival with every strand at that node.
+const routes=edges.map(([a,b])=>({
+  a,b,offset:random()*10,period:7+random()*5,
+  duration:.36+Math.hypot(...a.map((v,k)=>v-b[k]))*1.45
+}))
+const along=new Float32Array(N),signal=new Float32Array(N)
+function fireMesh(time){
+  const flashes=new Map()
+  for(const route of routes){
+    const elapsed=(time+route.offset)%route.period
+    route.head=elapsed/route.duration
+    const age=elapsed-route.duration
+    if(age>=0&&age<.55)flashes.set(route.b,Math.max(flashes.get(route.b)||0,Math.exp(-6*age)))
+  }
+  routes.forEach(({a,b,head},j)=>{
+    const start=flashes.get(a)||0,end=flashes.get(b)||0
+    for(let i=j;i<N;i+=routes.length){
+      const t=along[i],lag=head-t
+      const pulse=Math.max(0,1-Math.abs(lag)*(lag<0?18:3.8))
+      signal[i]=Math.max(pulse*pulse,start*(1-t*14),end*(14*t-13))
+    }
+  })
+}
 for(let i=0;i<N;i++){
   const u=2*PI*(i%lanes)/lanes,v=2*PI*Math.floor(i/lanes)/Math.ceil(N/lanes)
   const d=.55+random()**16*.48
@@ -54,6 +77,7 @@ for(let i=0;i<N;i++){
   const folds=1+.055*sin(19*h+3*cos(6*a))+.045*cos(15*a+5*h)
   put(1,i,side*(.39+.36*w*cos(a)*folds),h*.63*folds,.64*w*sin(a)*folds)
   const [p,q]=edges[i%edges.length],t=random()**1.65
+  along[i]=t
   put(2,i,...p.map((val,k)=>val+(q[k]-val)*t+(random()-.5)*.012))
   const lat=PI*(Math.round(h*27)/54),radius=.71+.015*random()
   put(3,i,radius*cos(lat)*cos(a),radius*sin(lat),radius*cos(lat)*sin(a))
@@ -81,6 +105,8 @@ if(gl){
   attribute vec3 p;
   attribute float glow;
   attribute float tracePhase;
+  attribute float spark;
+  uniform float mesh;
   uniform float letters;
   uniform float knot;
   uniform vec2 mouse;
@@ -99,6 +125,10 @@ if(gl){
     color=vec4(mix(vec3(.86,.14,.018),vec3(1.,.55,.2),light),.24+.53*light);
     color.rgb+=knot*glow*vec3(.18,.28,.21);
     color.rgb+=trace*vec3(.25,.43,.32);
+    if(mesh>.5){
+      gl_PointSize=size*(1.35+light*.7+spark*5.);
+      color=mix(vec4(.95,.28,.05,.18+.20*light),vec4(1.,.89,.54,1.),spark);
+    }
   }`)
   shader(gl.FRAGMENT_SHADER,`
   precision mediump float;
@@ -116,7 +146,13 @@ if(gl){
   gl.bufferData(gl.ARRAY_BUFFER,strokePhase,gl.STATIC_DRAW)
   const traceLoc=gl.getAttribLocation(program,'tracePhase'),letters=gl.getUniformLocation(program,'letters')
   gl.enableVertexAttribArray(traceLoc);gl.vertexAttribPointer(traceLoc,1,gl.FLOAT,false,0,0)
-  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+  const sparks=gl.createBuffer(),spark=gl.getAttribLocation(program,'spark')
+  const mesh=gl.getUniformLocation(program,'mesh')
+  gl.bindBuffer(gl.ARRAY_BUFFER,sparks)
+  gl.bufferData(gl.ARRAY_BUFFER,signal,gl.DYNAMIC_DRAW)
+  gl.enableVertexAttribArray(spark);gl.vertexAttribPointer(spark,1,gl.FLOAT,false,0,0)
+  const positions=gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER,positions)
   const loc=gl.getAttribLocation(program,'p')
   gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0)
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE)
@@ -125,6 +161,12 @@ if(gl){
   canvas.render=rotation=>{
     gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT)
     gl.bufferData(gl.ARRAY_BUFFER,pos,gl.DYNAMIC_DRAW)
+    gl.uniform1f(mesh,shape===2?1:0)
+    if(shape===2){
+      gl.bindBuffer(gl.ARRAY_BUFFER,sparks)
+      gl.bufferSubData(gl.ARRAY_BUFFER,0,signal)
+      gl.bindBuffer(gl.ARRAY_BUFFER,positions)
+    }
     gl.uniform1f(knot,shape===0?1:0)
     gl.uniform1f(letters,shape===5&&!reduced?1:0)
     gl.uniform1f(rot,rotation);gl.uniform2f(mouse,mx,my);gl.uniform1f(clock,angle)
@@ -142,7 +184,14 @@ if(gl){
       const bright=shape===5&&!reduced?cos(strokePhase[i/3]-angle*1.35)>.975:shape===0&&glow[i/3]>.5
       ctx.fillStyle=bright?'#ffcb80':z>.25?'#ff9944':'#ff5719'
       ctx.globalAlpha=.55+.4*z
-      ctx.fillRect(width*(1+x+(mx-x)*pull)/2,height*(1-y-(my-y)*pull)/2,width/335,width/335)
+      let dot=width/335
+      if(shape===2){
+        const energy=signal[i/3]
+        ctx.globalAlpha=.26+.74*energy
+        ctx.fillStyle=energy>.2?'#ffdc82':'#ff6322'
+        dot*=1+energy*2.6
+      }
+      ctx.fillRect(width*(1+x+(mx-x)*pull)/2,height*(1-y-(my-y)*pull)/2,dot,dot)
     }
   }
 }
@@ -196,6 +245,7 @@ function frame(now){
   const dt=Math.min(.06,(now-last)/1000)
   last=now
   if(playing)angle+=dt
+  if(shape===2)fireMesh(angle)
   if(shape===0)flowKnot(angle)
   if(shape===5&&!reduced)breatheLK(angle)
   const speed=playing?1-Math.exp(-5*dt):1
