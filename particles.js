@@ -5,14 +5,34 @@ const N=gl?(mobile.matches?21000:49000):11000
 const {sin,cos,PI,random,sqrt}=Math
 const names=['Torus knot','Cortex','Neural mesh','Globe','Double helix','LK']
 const shapes=Array.from({length:7},()=>new Float32Array(N*3))
+const lanes=350, cross=new Float32Array(N*2), glow=new Float32Array(N)
+// Transport each strand around the closed curve, with a slower twist in the tube.
+function flowKnot(time){
+  const target=shapes[0]
+  for(let j=0;j<lanes;j++){
+    const phase=2*PI*j/lanes,u=phase+time*.32
+    const a=cos(2*u),b=sin(2*u),base=2+.8*cos(3*u),height=1.26*sin(3*u)
+    const twist=3*u-time*.68+.2*sin(4*phase+time*.5)
+    const swell=1+.09*sin(5*phase+time*.4)
+    const c=cos(twist)*swell,s=sin(twist)*swell
+    for(let i=j;i<N;i+=lanes){
+      const dx=cross[2*i],dy=cross[2*i+1]
+      const radius=base+dx*c-dy*s,y=radius*b,z=height+dx*s+dy*c
+      target[3*i]=radius*a*.252
+      target[3*i+1]=(y*.71-z*.7)*.252
+      target[3*i+2]=(y*.7+z*.71)*.252
+    }
+  }
+}
 const put=(s,i,x,y,z)=>shapes[s].set([x,y,z],3*i)
 const nodes=Array.from({length:66},()=>[random()*1.45-.725,random()*1.24-.62,random()-.5])
 const edges=nodes.flatMap(a=>nodes.filter(b=>a!==b&&Math.hypot(...a.map((v,i)=>v-b[i]))<.44).map(b=>[a,b]))
 for(let i=0;i<N;i++){
-  const u=2*PI*(i%350)/350,v=2*PI*Math.floor(i/350)/Math.ceil(N/350)+3*u
-  const d=.55+random()**16*.52,r=2+.8*cos(3*u)+d*cos(v)
-  const x=r*cos(2*u),y=r*sin(2*u),z=1.26*sin(3*u)+d*sin(v)
-  put(0,i,x*.252,(y*.71-z*.7)*.252,(y*.7+z*.71)*.252)
+  const u=2*PI*(i%lanes)/lanes,v=2*PI*Math.floor(i/lanes)/Math.ceil(N/lanes)
+  const d=.55+random()**16*.48
+  cross[2*i]=d*cos(v)
+  cross[2*i+1]=d*sin(v)
+  glow[i]=(.5+.5*cos(3*u+.65*sin(v)))**9
   const a=random()*PI*2,h=2*random()-1,w=sqrt(1-h*h),side=i%2?1:-1
   const folds=1+.055*sin(19*h+3*cos(6*a))+.045*cos(15*a+5*h)
   put(1,i,side*(.39+.36*w*cos(a)*folds),h*.63*folds,.64*w*sin(a)*folds)
@@ -27,6 +47,7 @@ for(let i=0;i<N;i++){
   put(5,i,x1+(x2-x1)*f+.088*cos(a),y1+(y2-y1)*f+.088*sin(a),.08*h)
   put(6,i,random()*4-2,random()*4-2,h)
 }
+flowKnot(0)
 let pos=shapes[reduced?0:6].slice(),shape=0,angle=0,spin=0,playing=!reduced,drag=false,dirty=true
 let mx=5,my=5,scale=1
 if(gl){
@@ -39,6 +60,8 @@ if(gl){
   }
   shader(gl.VERTEX_SHADER,`
   attribute vec3 p;
+  attribute float glow;
+  uniform float knot;
   uniform vec2 mouse;
   uniform float rot,clock,size;
   varying vec4 color;
@@ -50,8 +73,9 @@ if(gl){
     xy+=delta*.59*exp(-dot(delta,delta)*24.);
     float light=clamp(.54+q.z*.74+.18*sin(8.*q.y+clock*2.+q.x*4.),0.,1.);
     gl_Position=vec4(xy,0.,1.);
-    gl_PointSize=size*(1.2+1.45*light);
+    gl_PointSize=size*(1.2+1.45*light+.65*knot*glow);
     color=vec4(mix(vec3(.86,.14,.018),vec3(1.,.55,.2),light),.24+.53*light);
+    color.rgb+=knot*glow*vec3(.18,.28,.21);
   }`)
   shader(gl.FRAGMENT_SHADER,`
   precision mediump float;
@@ -62,6 +86,10 @@ if(gl){
   }`)
   gl.linkProgram(program);gl.useProgram(program)
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+  gl.bufferData(gl.ARRAY_BUFFER,glow,gl.STATIC_DRAW)
+  const pulse=gl.getAttribLocation(program,'glow'),knot=gl.getUniformLocation(program,'knot')
+  gl.enableVertexAttribArray(pulse);gl.vertexAttribPointer(pulse,1,gl.FLOAT,false,0,0)
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
   const loc=gl.getAttribLocation(program,'p')
   gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0)
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE)
@@ -70,6 +98,7 @@ if(gl){
   canvas.render=rotation=>{
     gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT)
     gl.bufferData(gl.ARRAY_BUFFER,pos,gl.DYNAMIC_DRAW)
+    gl.uniform1f(knot,shape===0?1:0)
     gl.uniform1f(rot,rotation);gl.uniform2f(mouse,mx,my);gl.uniform1f(clock,angle)
     gl.uniform1f(size,canvas.width/(N>25000?565:360))
     gl.drawArrays(gl.POINTS,0,N)
@@ -82,7 +111,7 @@ if(gl){
     for(let i=0;i<pos.length;i+=3){
       const x=pos[i]*c+pos[i+2]*s,z=pos[i+2]*c-pos[i]*s,y=pos[i+1]*1.13
       const pull=.55*Math.exp(-24*((mx-x)**2+(my-y)**2))
-      ctx.fillStyle=z>.25?'#ff9944':'#ff5719'
+      ctx.fillStyle=shape===0&&glow[i/3]>.5?'#ffcb80':z>.25?'#ff9944':'#ff5719'
       ctx.globalAlpha=.55+.4*z
       ctx.fillRect(width*(1+x+(mx-x)*pull)/2,height*(1-y-(my-y)*pull)/2,width/335,width/335)
     }
@@ -138,10 +167,11 @@ function frame(now){
   const dt=Math.min(.06,(now-last)/1000)
   last=now
   if(playing)angle+=dt
+  if(shape===0)flowKnot(angle)
   const speed=playing?1-Math.exp(-5*dt):1
   const target=shapes[shape]
   for(let i=0;i<pos.length;i++)pos[i]+=(target[i]-pos[i])*speed
-  const goal=shape===5?0:shape===0?.45*sin(angle*.45):angle*.24
+  const goal=shape===5?0:shape===0?.19*sin(angle*.32):angle*.24
   rotation+=Math.atan2(sin(goal-rotation),cos(goal-rotation))*speed
   canvas.render(rotation+spin)
   dirty=false
