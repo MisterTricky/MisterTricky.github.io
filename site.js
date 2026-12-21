@@ -120,13 +120,103 @@ const handoffs=[
 ]
 const roles=all('.roles button')
 const routes=all('.roles path')
-let roleIndex=0
-tabs('.roles',(i,name)=>{
-  roleIndex=i
-  routes.forEach((path,j)=>path.classList.toggle('lit',i===0||j===i-1))
-  $('#role-task').textContent=name+' · '+handoffs[i][0]
-  $('#role-action').textContent=handoffs[i][1]
-  $('#role-result').textContent='Handoff → '+handoffs[i][2]
-  $('#role-next').textContent=i===4?'Back to Lead ↺':'Next · '+roles[i+1].textContent+' →'
-})
-$('#role-next').onclick=()=>roles[(roleIndex+1)%roles.length].click()
+;(()=>{
+  const reports=[
+    '',
+    'Two retries can both pass the lookup before either writes a record.',
+    'Enforce a unique upload key per customer in the database.',
+    'The patch returns the original record on retry. The concurrency test passes.',
+    'Hold the release. Existing duplicates could prevent the new constraint from being applied.'
+  ]
+  const tasks=['Define the acceptance test','Reproduce the duplicate','Design a safe retry','Implement and test the fix','Check migration risks']
+  const map=$('.workflow-map'),play=$('#playFlow')
+  const dots=Array.from({length:10},(_,i)=>{
+    const dot=document.createElementNS('http://www.w3.org/2000/svg','circle')
+    dot.setAttribute('r',5.3-i*.46)
+    dot.setAttribute('opacity',1-i*.095)
+    $('.roles svg').append(dot)
+    return dot
+  })
+  const lengths=routes.map(p=>p.getTotalLength())
+  let role=0,ms=0,running=false,seen=false,visible=false,done=false,single=false
+  let lastPhase='',stamp=0,request
+  function controls(){
+    play.textContent=done?'▶ Replay':running?'Ⅱ Pause':ms?'▶ Resume':'▶ Play workflow'
+  }
+  function display(){
+    const back=ms>=4300,travel=role>0&&!done&&(ms<1600||back&&ms<5900)
+    const phase=done?'finished':!role?'brief':ms<1600?'send':!back?'work':ms<5900?'return':'received'
+    const name=roles[role].textContent
+    if(lastPhase!==role+phase){
+      lastPhase=role+phase
+      const lead=done||!role||phase==='received'||phase==='send'
+      map.classList.toggle('returning',back||done)
+      roles.forEach((btn,i)=>{
+        btn.setAttribute('aria-pressed',i===(lead?0:role))
+        btn.classList.toggle('target',travel&&i===(back?0:role))
+      })
+      routes.forEach((p,i)=>p.classList.toggle('lit',!done&&i===role-1))
+      const captions={
+        brief:['Lead · Brief',tasks[0]],send:['Lead → '+name,tasks[role]],
+        work:[name+' · Working',tasks[role]],return:[name+' → Lead','Returning findings'],
+        received:['Lead · Report received',name+' completed the assignment'],
+        finished:['Lead → Human review','Release on hold · Resolve duplicates']
+      }
+      const [direction,message]=captions[phase]
+      $('#direction').textContent=direction
+      $('#message').textContent=message
+      $('#role-task').textContent=done?'Lead · Release decision':name+' · '+handoffs[role][0]
+      $('#role-action').textContent=done?'The reviewer identified a migration risk. I would ask for a cleanup plan and a migration test before approving release.':handoffs[role][1]
+      $('#role-result').textContent=done?'Next step → Verify the migration against existing records.':back&&role?'Report → '+reports[role]:'Expected handoff → '+handoffs[role][2]
+      $('#role-next').textContent=role===4?'Back to Lead ↺':'Next · '+roles[role+1].textContent+' →'
+      dots.forEach(d=>d.style.display=travel&&!reduced?'':'none')
+    }
+    if(travel&&!reduced){
+      const progress=(ms-(back?4300:0))/1600
+      dots.forEach((dot,i)=>{
+        const t=Math.max(0,progress-i*.025)
+        const pt=routes[role-1].getPointAtLength(lengths[role-1]*(back ? .86-.72*t : .14+.72*t))
+        dot.setAttribute('cx',pt.x)
+        dot.setAttribute('cy',pt.y)
+      })
+    }
+  }
+  function schedule(){
+    cancelAnimationFrame(request)
+    stamp=performance.now()
+    if(visible&&running&&!document.hidden)request=requestAnimationFrame(tick)
+    controls()
+  }
+  function tick(now){
+    ms+=Math.max(0,Math.min(100,now-stamp))
+    stamp=now
+    if(ms>=(role?8700:2100)){
+      if(single){running=false;single=false}
+      else if(role===4){running=false;done=true}
+      else{role++;ms=0}
+      controls()
+    }
+    display()
+    if(running)request=requestAnimationFrame(tick)
+  }
+  function start(i,manual){
+    seen=true;done=false;single=manual;role=i;ms=0;lastPhase=''
+    running=!manual||i>0
+    display();schedule()
+  }
+  roles.forEach((btn,i)=>btn.onclick=()=>start(i,true))
+  $('#role-next').onclick=()=>{start((role+1)%5,true);if(!visible)map.scrollIntoView({block:"center"})}
+  $('#restartFlow').onclick=()=>start(0,false)
+  play.onclick=()=>{
+    if(done||!running&&ms>=8700){start(0,false);return}
+    seen=true;running=!running;single=false;schedule()
+  }
+  document.addEventListener('visibilitychange',schedule)
+  new IntersectionObserver(([entry])=>{
+    visible=entry.intersectionRatio>=.45
+    if(visible&&!seen&&!reduced)start(0,false)
+    else schedule()
+  },{threshold:[0,.45]}).observe(map)
+  display()
+})()
+
