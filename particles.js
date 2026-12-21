@@ -93,6 +93,28 @@ const letterBase=shapes[5].slice()
 flowKnot(0)
 let pos=shapes[reduced?0:6].slice(),shape=0,angle=0,spin=0,playing=!reduced,drag=false,dirty=true
 let mx=5,my=5,scale=1
+// Carry momentum through a change of destination, including rapid reversals.
+const morphStart=pos.slice(),velocity=new Float32Array(pos.length),launch=velocity.slice()
+const delays=Float32Array.from({length:N},()=>random()*.30)
+const weights=[1,0,0,0,0,0],previous=weights.slice()
+let elapsed=reduced?2:0,turnRate=0
+const ease=t=>t*t*t*(10+t*(-15+6*t))
+function morph(dt){
+  elapsed=playing&&!reduced?Math.min(2,elapsed+dt):2
+  const blend=ease(Math.min(1,elapsed/1.4))
+  for(let s=0;s<weights.length;s++)weights[s]=previous[s]*(1-blend)+(shape===s?blend:0)
+  const target=shapes[shape],carry=elapsed*Math.exp(-7*elapsed)
+  for(let i=0;i<N;i++){
+    const t=Math.min(1,Math.max(0,(elapsed-delays[i])/1.14))
+    const mix=ease(t)
+    for(let k=3*i;k<3*i+3;k++){
+      const start=morphStart[k]+launch[k]*carry
+      const next=start+(target[k]-start)*mix
+      velocity[k]=playing&&dt>0?(next-pos[k])/dt:0
+      pos[k]=next
+    }
+  }
+}
 if(gl){
   const program=gl.createProgram()
   function shader(type,source){
@@ -118,17 +140,16 @@ if(gl){
     vec2 xy=q.xy*vec2(1.,1.13)*(1.+.12*q.z);
     vec2 delta=mouse-xy;
     xy+=delta*.59*exp(-dot(delta,delta)*24.);
-    float light=clamp(.54+q.z*.74+.18*sin(8.*q.y+clock*2.+q.x*4.),0.,1.);
+    float wave=mix(sin(8.*q.y+clock*2.+q.x*4.),sin(8.*q.y+clock*1.3+q.x*4.),knot);
+    float light=clamp(.54+q.z*.74+.18*wave,0.,1.);
     gl_Position=vec4(xy,0.,1.);
     float trace=letters*pow(max(0.,cos(tracePhase-clock*1.35)),36.);
     gl_PointSize=size*(1.2+1.45*light+.65*knot*glow+.85*trace);
     color=vec4(mix(vec3(.86,.14,.018),vec3(1.,.55,.2),light),.24+.53*light);
     color.rgb+=knot*glow*vec3(.18,.28,.21);
     color.rgb+=trace*vec3(.25,.43,.32);
-    if(mesh>.5){
-      gl_PointSize=size*(1.35+light*.7+spark*5.);
-      color=mix(vec4(.95,.28,.05,.18+.20*light),vec4(1.,.89,.54,1.),spark);
-    }
+    gl_PointSize=mix(gl_PointSize,size*(1.35+light*.7+spark*5.),mesh);
+    color=mix(color,mix(vec4(.95,.28,.05,.18+.20*light),vec4(1.,.89,.54,1.),spark),mesh);
   }`)
   shader(gl.FRAGMENT_SHADER,`
   precision mediump float;
@@ -161,15 +182,15 @@ if(gl){
   canvas.render=rotation=>{
     gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT)
     gl.bufferData(gl.ARRAY_BUFFER,pos,gl.DYNAMIC_DRAW)
-    gl.uniform1f(mesh,shape===2?1:0)
-    if(shape===2){
+    gl.uniform1f(mesh,weights[2])
+    if(weights[2]>0){
       gl.bindBuffer(gl.ARRAY_BUFFER,sparks)
       gl.bufferSubData(gl.ARRAY_BUFFER,0,signal)
       gl.bindBuffer(gl.ARRAY_BUFFER,positions)
     }
-    gl.uniform1f(knot,shape===0?1:0)
-    gl.uniform1f(letters,shape===5&&!reduced?1:0)
-    gl.uniform1f(rot,rotation);gl.uniform2f(mouse,mx,my);gl.uniform1f(clock,shape===0?angle*knotSpeed:angle)
+    gl.uniform1f(knot,weights[0])
+    gl.uniform1f(letters,reduced?0:weights[5])
+    gl.uniform1f(rot,rotation);gl.uniform2f(mouse,mx,my);gl.uniform1f(clock,angle)
     gl.uniform1f(size,canvas.width/(N>25000?565:360))
     gl.drawArrays(gl.POINTS,0,N)
   }
@@ -185,9 +206,9 @@ if(gl){
       ctx.fillStyle=bright?'#ffcb80':z>.25?'#ff9944':'#ff5719'
       ctx.globalAlpha=.55+.4*z
       let dot=width/335
-      if(shape===2){
-        const energy=signal[i/3]
-        ctx.globalAlpha=.26+.74*energy
+      if(weights[2]>0){
+        const energy=signal[i/3]*weights[2]
+        ctx.globalAlpha=ctx.globalAlpha*(1-weights[2])+.26*weights[2]+.74*energy
         ctx.fillStyle=energy>.2?'#ffdc82':'#ff6322'
         dot*=1+energy*2.6
       }
@@ -196,6 +217,12 @@ if(gl){
   }
 }
 function choose(index){
+  if(shape===index)return
+  morphStart.set(pos)
+  launch.set(velocity)
+  previous.splice(0,previous.length,...weights)
+  elapsed=0
+  rotation+=spin
   shape=index;spin=0;dirty=true
   $('#next').textContent='0'+(shape+1)+' / '+names[shape]+'　→'
 }
@@ -237,22 +264,25 @@ function resize(){
 }
 addEventListener('resize',resize)
 addEventListener('scroll',scrollScene,{passive:true})
-resize()
 let last=0,rotation=0
+resize()
 function frame(now){
   requestAnimationFrame(frame)
   if(!dirty&&(!playing||now-last<(mobile.matches||!gl?32:16)))return
   const dt=Math.min(.06,(now-last)/1000)
   last=now
   if(playing)angle+=dt
-  if(shape===2)fireMesh(angle)
+  if(shape===2||weights[2]>0)fireMesh(angle)
   if(shape===0)flowKnot(angle*knotSpeed)
   if(shape===5&&!reduced)breatheLK(angle)
-  const speed=playing?1-Math.exp(-5*dt):1
-  const target=shapes[shape]
-  for(let i=0;i<pos.length;i++)pos[i]+=(target[i]-pos[i])*speed
+  morph(dt)
   const goal=shape===5?0:shape===0?.19*sin(angle*knotSpeed*.32):angle*.24
-  rotation+=Math.atan2(sin(goal-rotation),cos(goal-rotation))*speed
+  const gap=Math.atan2(sin(goal-rotation),cos(goal-rotation))
+  if(playing){
+    const decay=Math.exp(-5*dt),correction=turnRate-5*gap
+    rotation+=gap*(1-decay)+correction*dt*decay
+    turnRate=(turnRate-5*correction*dt)*decay
+  }else{rotation+=gap;turnRate=0}
   canvas.render(rotation+spin)
   dirty=false
 }
@@ -265,3 +295,4 @@ if(!mobile.matches&&!reduced){
     pair.addEventListener('pointerleave',()=>{if(active)choose(+active.dataset.shape)})
   })
 }
+
